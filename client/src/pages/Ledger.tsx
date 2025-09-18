@@ -8,91 +8,7 @@ import { ChevronDown, ChevronRight, Search, Building, CreditCard, TrendingUp, Tr
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/useToast';
 import { Account } from '@/types/expense';
-
-// Mock API function for accounts
-const getAccounts = async (): Promise<{ accounts: Account[] }> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        accounts: [
-          {
-            _id: '1',
-            name: 'Assets',
-            type: 'asset',
-            balance: 125000,
-            children: [
-              {
-                _id: '1.1',
-                name: 'Current Assets',
-                type: 'asset',
-                balance: 85000,
-                parentId: '1',
-                children: [
-                  { _id: '1.1.1', name: 'Cash', type: 'asset', balance: 15000, parentId: '1.1' },
-                  { _id: '1.1.2', name: 'Bank Account', type: 'asset', balance: 45000, parentId: '1.1' },
-                  { _id: '1.1.3', name: 'Credit Card', type: 'asset', balance: 25000, parentId: '1.1' }
-                ]
-              },
-              {
-                _id: '1.2',
-                name: 'Fixed Assets',
-                type: 'asset',
-                balance: 40000,
-                parentId: '1',
-                children: [
-                  { _id: '1.2.1', name: 'Electronics', type: 'asset', balance: 25000, parentId: '1.2' },
-                  { _id: '1.2.2', name: 'Furniture', type: 'asset', balance: 15000, parentId: '1.2' }
-                ]
-              }
-            ]
-          },
-          {
-            _id: '2',
-            name: 'Liabilities',
-            type: 'liability',
-            balance: 35000,
-            children: [
-              { _id: '2.1', name: 'Credit Card Debt', type: 'liability', balance: 15000, parentId: '2' },
-              { _id: '2.2', name: 'Personal Loan', type: 'liability', balance: 20000, parentId: '2' }
-            ]
-          },
-          {
-            _id: '3',
-            name: 'Income',
-            type: 'income',
-            balance: 75000,
-            children: [
-              { _id: '3.1', name: 'Salary', type: 'income', balance: 50000, parentId: '3' },
-              { _id: '3.2', name: 'Freelance', type: 'income', balance: 15000, parentId: '3' },
-              { _id: '3.3', name: 'Investment Returns', type: 'income', balance: 10000, parentId: '3' }
-            ]
-          },
-          {
-            _id: '4',
-            name: 'Expenses',
-            type: 'expense',
-            balance: 28500,
-            children: [
-              { _id: '4.1', name: 'Living Expenses', type: 'expense', balance: 18500, parentId: '4' },
-              { _id: '4.2', name: 'Transportation', type: 'expense', balance: 6000, parentId: '4' },
-              { _id: '4.3', name: 'Entertainment', type: 'expense', balance: 4000, parentId: '4' }
-            ]
-          },
-          {
-            _id: '5',
-            name: 'Equity',
-            type: 'equity',
-            balance: 136500,
-            children: [
-              { _id: '5.1', name: 'Opening Balance', type: 'equity', balance: 90000, parentId: '5' },
-              { _id: '5.2', name: 'Retained Earnings', type: 'equity', balance: 46500, parentId: '5' }
-            ]
-          }
-        ]
-      });
-    }, 500);
-  });
-};
+import { getAccountHierarchy } from '@/api/accounts';
 
 interface AccountItemProps {
   account: Account;
@@ -119,14 +35,14 @@ function AccountItem({ account, level, searchTerm }: AccountItemProps) {
   }
 
   const getAccountIcon = (type: string) => {
-    switch (type) {
-      case 'asset':
+    switch (type.toUpperCase()) {
+      case 'ASSET':
         return Building;
-      case 'liability':
+      case 'LIABILITY':
         return CreditCard;
-      case 'income':
+      case 'INCOME':
         return TrendingUp;
-      case 'expense':
+      case 'EXPENSE':
         return TrendingDown;
       default:
         return Building;
@@ -134,16 +50,16 @@ function AccountItem({ account, level, searchTerm }: AccountItemProps) {
   };
 
   const getAccountColor = (type: string) => {
-    switch (type) {
-      case 'asset':
+    switch (type.toUpperCase()) {
+      case 'ASSET':
         return 'text-blue-600 bg-blue-100';
-      case 'liability':
+      case 'LIABILITY':
         return 'text-red-600 bg-red-100';
-      case 'income':
+      case 'INCOME':
         return 'text-green-600 bg-green-100';
-      case 'expense':
+      case 'EXPENSE':
         return 'text-orange-600 bg-orange-100';
-      case 'equity':
+      case 'EQUITY':
         return 'text-purple-600 bg-purple-100';
       default:
         return 'text-gray-600 bg-gray-100';
@@ -189,7 +105,7 @@ function AccountItem({ account, level, searchTerm }: AccountItemProps) {
             <div className="text-right">
               <div className={cn(
                 'font-bold',
-                account.type === 'asset' || account.type === 'income' ? 'text-green-600' : 'text-red-600',
+                account.type === 'ASSET' || account.type === 'INCOME' ? 'text-green-600' : 'text-red-600',
                 level === 0 ? 'text-lg' : 'text-base'
               )}>
                 ₹{account.balance.toLocaleString()}
@@ -234,15 +150,15 @@ export function Ledger() {
       console.log('Loading accounts data...');
       setIsLoading(true);
 
-      const accountsData = await getAccounts();
-      setAccounts(accountsData.accounts);
+      const accountsData = await getAccountHierarchy();
+      setAccounts(accountsData.hierarchy);
 
       console.log('Accounts data loaded successfully');
-    } catch (error) {
-      console.error('Error loading accounts:', error);
+    } catch (error: any) {
+      console.error('Error loading accounts:', error.message);
       toast({
         title: 'Error',
-        description: 'Failed to load accounts. Please try again.',
+        description: error.message || 'Failed to load accounts. Please try again.',
         variant: 'destructive'
       });
     } finally {
@@ -340,14 +256,14 @@ export function Ledger() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {accounts.map((account) => {
           const getAccountIcon = (type: string) => {
-            switch (type) {
-              case 'asset':
+            switch (type.toUpperCase()) {
+              case 'ASSET':
                 return Building;
-              case 'liability':
+              case 'LIABILITY':
                 return CreditCard;
-              case 'income':
+              case 'INCOME':
                 return TrendingUp;
-              case 'expense':
+              case 'EXPENSE':
                 return TrendingDown;
               default:
                 return Building;
@@ -355,16 +271,16 @@ export function Ledger() {
           };
 
           const getAccountColor = (type: string) => {
-            switch (type) {
-              case 'asset':
+            switch (type.toUpperCase()) {
+              case 'ASSET':
                 return 'text-blue-600 bg-blue-100';
-              case 'liability':
+              case 'LIABILITY':
                 return 'text-red-600 bg-red-100';
-              case 'income':
+              case 'INCOME':
                 return 'text-green-600 bg-green-100';
-              case 'expense':
+              case 'EXPENSE':
                 return 'text-orange-600 bg-orange-100';
-              case 'equity':
+              case 'EQUITY':
                 return 'text-purple-600 bg-purple-100';
               default:
                 return 'text-gray-600 bg-gray-100';
@@ -387,7 +303,7 @@ export function Ledger() {
               <CardContent>
                 <div className={cn(
                   'text-2xl font-bold',
-                  account.type === 'asset' || account.type === 'income' ? 'text-green-600' : 'text-red-600'
+                  account.type === 'ASSET' || account.type === 'INCOME' ? 'text-green-600' : 'text-red-600'
                 )}>
                   ₹{account.balance.toLocaleString()}
                 </div>

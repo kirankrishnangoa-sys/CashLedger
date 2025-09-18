@@ -8,6 +8,7 @@ const basicRoutes = require("./routes/index");
 const authRoutes = require("./routes/authRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
+const accountRoutes = require("./routes/accountRoutes");
 const { connectDB } = require("./config/database");
 const cors = require("cors");
 
@@ -43,6 +44,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 // Expense Routes
 app.use('/api/expenses', expenseRoutes);
+// Account Routes
+app.use('/api/accounts', accountRoutes);
 
 // If no routes handled the request, it's a 404
 app.use((req, res, next) => {

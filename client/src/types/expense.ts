@@ -23,9 +23,15 @@ export interface Category {
 export interface Account {
   _id: string;
   name: string;
-  type: 'asset' | 'liability' | 'income' | 'expense' | 'equity';
+  code: string;
+  type: 'ASSET' | 'LIABILITY' | 'INCOME' | 'EXPENSE' | 'EQUITY';
   balance: number;
-  parentId?: string;
+  parentAccount?: string;
+  description?: string;
+  isActive: boolean;
+  isSystemAccount: boolean;
+  createdAt: string;
+  updatedAt: string;
   children?: Account[];
 }
 
