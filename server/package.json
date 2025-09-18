@@ -7,7 +7,10 @@
     "start": "node server.js",
     "dev": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "seed-admin": "node scripts/seedAdmin.js",
+    "cleanup": "node scripts/cleanup.js",
+    "test-api": "node scripts/testAll.js"
   },
   "keywords": [],
   "author": "",
