@@ -117,4 +117,79 @@ AccountSchema.statics.getAccountsByType = async function(userId, type) {
     .sort({ code: 1 });
 };
 
+// Static method to get account with transactions
+AccountSchema.statics.getAccountWithTransactions = async function(userId, accountId) {
+  const Expense = require('./Expense');
+
+  // Get the account
+  const account = await this.findOne({
+    _id: accountId,
+    userId,
+    isActive: true
+  }).populate('parentAccount', 'name code');
+
+  if (!account) {
+    throw new Error('Account not found');
+  }
+
+  // Get transactions that match this account's category
+  // Map expenses based on category name matching account name
+  const transactions = await Expense.find({
+    userId,
+    category: account.name
+  }).sort({ date: -1 });
+
+  return {
+    ...account.toObject(),
+    transactions
+  };
+};
+
+// Static method to get account hierarchy with transaction details
+AccountSchema.statics.getAccountHierarchyWithTransactions = async function(userId) {
+  const Expense = require('./Expense');
+
+  const accounts = await this.find({ userId, isActive: true })
+    .populate('childAccounts')
+    .sort({ type: 1, code: 1 });
+
+  // Get all expenses for the user
+  const expenses = await Expense.find({ userId }).sort({ date: -1 });
+
+  // Create a map of expenses by category
+  const expensesByCategory = {};
+  expenses.forEach(expense => {
+    if (!expensesByCategory[expense.category]) {
+      expensesByCategory[expense.category] = [];
+    }
+    expensesByCategory[expense.category].push(expense);
+  });
+
+  // Build hierarchy tree with transaction details
+  const accountMap = {};
+  const rootAccounts = [];
+
+  accounts.forEach(account => {
+    const accountObj = {
+      ...account.toObject(),
+      children: [],
+      transactions: expensesByCategory[account.name] || []
+    };
+    accountMap[account._id] = accountObj;
+  });
+
+  accounts.forEach(account => {
+    if (account.parentAccount) {
+      const parent = accountMap[account.parentAccount];
+      if (parent) {
+        parent.children.push(accountMap[account._id]);
+      }
+    } else {
+      rootAccounts.push(accountMap[account._id]);
+    }
+  });
+
+  return rootAccounts;
+};
+
 module.exports = mongoose.model('Account', AccountSchema);

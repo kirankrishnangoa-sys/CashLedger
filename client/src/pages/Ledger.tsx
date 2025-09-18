@@ -4,21 +4,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown, ChevronRight, Search, Building, CreditCard, TrendingUp, TrendingDown } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search, Building, CreditCard, TrendingUp, TrendingDown, User, Calendar, DollarSign } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/useToast';
 import { Account } from '@/types/expense';
-import { getAccountHierarchy } from '@/api/accounts';
+import { getAccountHierarchy, getAccountHierarchyWithTransactions } from '@/api/accounts';
 
 interface AccountItemProps {
   account: Account;
   level: number;
   searchTerm: string;
+  showTransactions?: boolean;
 }
 
-function AccountItem({ account, level, searchTerm }: AccountItemProps) {
+function AccountItem({ account, level, searchTerm, showTransactions = false }: AccountItemProps) {
   const [isOpen, setIsOpen] = useState(level < 2);
   const hasChildren = account.children && account.children.length > 0;
+  const hasTransactions = showTransactions && account.transactions && account.transactions.length > 0;
 
   const matchesSearch = searchTerm === '' ||
     account.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -79,7 +81,7 @@ function AccountItem({ account, level, searchTerm }: AccountItemProps) {
           )}>
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                {hasChildren && (
+                {(hasChildren || hasTransactions) && (
                   isOpen ?
                     <ChevronDown className="h-4 w-4 text-gray-400" /> :
                     <ChevronRight className="h-4 w-4 text-gray-400" />
@@ -96,9 +98,16 @@ function AccountItem({ account, level, searchTerm }: AccountItemProps) {
                 )}>
                   {account.name}
                 </h3>
-                <Badge variant="secondary" className="text-xs mt-1">
-                  {account.type.charAt(0).toUpperCase() + account.type.slice(1)}
-                </Badge>
+                <div className="flex items-center gap-2 mt-1">
+                  <Badge variant="secondary" className="text-xs">
+                    {account.type.charAt(0).toUpperCase() + account.type.slice(1)}
+                  </Badge>
+                  {hasTransactions && (
+                    <Badge variant="outline" className="text-xs">
+                      {account.transactions?.length} transactions
+                    </Badge>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -114,17 +123,80 @@ function AccountItem({ account, level, searchTerm }: AccountItemProps) {
           </div>
         </CollapsibleTrigger>
 
-        {hasChildren && (
+        {(hasChildren || hasTransactions) && (
           <CollapsibleContent>
             <div className="pl-4">
-              {account.children?.map((child) => (
-                <AccountItem
-                  key={child._id}
-                  account={child}
-                  level={level + 1}
-                  searchTerm={searchTerm}
-                />
-              ))}
+              {/* Display transactions if available */}
+              {hasTransactions && (
+                <div className="space-y-2 mb-4">
+                  <div className="text-sm font-medium text-gray-600 px-3 py-2 bg-gray-50">
+                    Recent Transactions
+                  </div>
+                  {account.transactions?.slice(0, 5).map((transaction) => (
+                    <div key={transaction._id} className="border border-gray-200 rounded-lg p-3 bg-white">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <DollarSign className="h-4 w-4 text-gray-400" />
+                            <span className="text-sm font-medium">{transaction.description}</span>
+                            <Badge
+                              variant={transaction.type === 'income' ? 'default' : 'destructive'}
+                              className="text-xs"
+                            >
+                              {transaction.type}
+                            </Badge>
+                          </div>
+
+                          <div className="flex items-center gap-4 text-xs text-gray-500">
+                            {transaction.counterparty && (
+                              <div className="flex items-center gap-1">
+                                <User className="h-3 w-3" />
+                                <span className="font-medium">{transaction.counterparty}</span>
+                              </div>
+                            )}
+                            <div className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              <span>{new Date(transaction.date).toLocaleDateString()}</span>
+                            </div>
+                            <Badge variant="outline" className="text-xs">
+                              {transaction.paymentMethod}
+                            </Badge>
+                          </div>
+                        </div>
+
+                        <div className={cn(
+                          'text-right',
+                          transaction.type === 'income' ? 'text-green-600' : 'text-red-600'
+                        )}>
+                          <div className="font-bold">
+                            {transaction.type === 'expense' ? '-' : '+'}₹{transaction.amount.toLocaleString()}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {account.transactions && account.transactions.length > 5 && (
+                    <div className="text-xs text-gray-500 text-center py-2">
+                      ... and {account.transactions.length - 5} more transactions
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Display child accounts */}
+              {hasChildren && (
+                <div className="space-y-0">
+                  {account.children?.map((child) => (
+                    <AccountItem
+                      key={child._id}
+                      account={child}
+                      level={level + 1}
+                      searchTerm={searchTerm}
+                      showTransactions={showTransactions}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </CollapsibleContent>
         )}
@@ -137,6 +209,7 @@ export function Ledger() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [showTransactions, setShowTransactions] = useState(false);
   const { toast } = useToast();
 
   console.log('Ledger component rendered');
@@ -145,12 +218,18 @@ export function Ledger() {
     loadAccounts();
   }, []);
 
+  useEffect(() => {
+    loadAccounts();
+  }, [showTransactions]);
+
   const loadAccounts = async () => {
     try {
-      console.log('Loading accounts data...');
+      console.log('Loading accounts data...', showTransactions ? 'with transactions' : 'without transactions');
       setIsLoading(true);
 
-      const accountsData = await getAccountHierarchy();
+      const accountsData = showTransactions
+        ? await getAccountHierarchyWithTransactions()
+        : await getAccountHierarchy();
       setAccounts(accountsData.hierarchy);
 
       console.log('Accounts data loaded successfully');
@@ -207,15 +286,26 @@ export function Ledger() {
           <p className="text-gray-600">Account-based view of your finances</p>
         </div>
 
-        <Button
-          variant="outline"
-          onClick={loadAccounts}
-          disabled={isLoading}
-          className="gap-2"
-        >
-          <Search className="h-4 w-4" />
-          Refresh
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant={showTransactions ? "default" : "outline"}
+            onClick={() => setShowTransactions(!showTransactions)}
+            disabled={isLoading}
+            className="gap-2"
+          >
+            <User className="h-4 w-4" />
+            {showTransactions ? 'Hide Transactions' : 'Show Transactions'}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={loadAccounts}
+            disabled={isLoading}
+            className="gap-2"
+          >
+            <Search className="h-4 w-4" />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {/* Search */}
@@ -246,6 +336,7 @@ export function Ledger() {
                 account={account}
                 level={0}
                 searchTerm={searchTerm}
+                showTransactions={showTransactions}
               />
             ))}
           </div>

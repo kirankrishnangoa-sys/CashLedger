@@ -28,6 +28,34 @@ export const getAccountHierarchy = async () => {
   }
 };
 
+// Description: Get account hierarchy with transaction details for the authenticated user
+// Endpoint: GET /api/accounts/hierarchy/transactions
+// Request: {}
+// Response: { hierarchy: Array<Account & { transactions: Array<Expense> }> }
+export const getAccountHierarchyWithTransactions = async () => {
+  try {
+    const response = await api.get('/api/accounts/hierarchy/transactions');
+    return response.data;
+  } catch (error: any) {
+    console.error(error);
+    throw new Error(error?.response?.data?.error || error.message);
+  }
+};
+
+// Description: Get a specific account with transaction details by ID
+// Endpoint: GET /api/accounts/:id/transactions
+// Request: { id: string }
+// Response: { account: Account & { transactions: Array<Expense> } }
+export const getAccountWithTransactions = async (id: string) => {
+  try {
+    const response = await api.get(`/api/accounts/${id}/transactions`);
+    return response.data;
+  } catch (error: any) {
+    console.error(error);
+    throw new Error(error?.response?.data?.error || error.message);
+  }
+};
+
 // Description: Get accounts by type
 // Endpoint: GET /api/accounts/type/:type
 // Request: { type: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE" }

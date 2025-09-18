@@ -33,6 +33,7 @@ export interface Account {
   createdAt: string;
   updatedAt: string;
   children?: Account[];
+  transactions?: Expense[];
 }
 
 export interface Report {

@@ -37,6 +37,45 @@ router.get('/hierarchy', requireUser(), async (req, res) => {
   }
 });
 
+// Description: Get account hierarchy with transaction details for the authenticated user
+// Endpoint: GET /api/accounts/hierarchy/transactions
+// Request: {}
+// Response: { hierarchy: Array<Account & { transactions: Array<Expense> }> }
+router.get('/hierarchy/transactions', requireUser(), async (req, res) => {
+  try {
+    console.log('GET /api/accounts/hierarchy/transactions - User:', req.user._id);
+
+    const hierarchy = await AccountService.getAccountHierarchyWithTransactions(req.user._id);
+
+    res.status(200).json({ hierarchy });
+  } catch (error) {
+    console.error('Error fetching account hierarchy with transactions:', error.message, error.stack);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Description: Get a specific account with transaction details by ID
+// Endpoint: GET /api/accounts/:id/transactions
+// Request: { id: string }
+// Response: { account: Account & { transactions: Array<Expense> } }
+router.get('/:id/transactions', requireUser(), async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log('GET /api/accounts/' + id + '/transactions - User:', req.user._id);
+
+    const account = await AccountService.getAccountWithTransactions(req.user._id, id);
+
+    res.status(200).json({ account });
+  } catch (error) {
+    console.error('Error fetching account with transactions:', error.message, error.stack);
+    if (error.message === 'Account not found') {
+      res.status(404).json({ error: error.message });
+    } else {
+      res.status(500).json({ error: error.message });
+    }
+  }
+});
+
 // Description: Get accounts by type
 // Endpoint: GET /api/accounts/type/:type
 // Request: { type: "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE" }

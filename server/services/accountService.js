@@ -53,6 +53,36 @@ class AccountService {
     }
   }
 
+  // Get account hierarchy with transaction details
+  static async getAccountHierarchyWithTransactions(userId) {
+    try {
+      console.log('AccountService: Building account hierarchy with transactions for user:', userId);
+
+      const hierarchy = await Account.getAccountHierarchyWithTransactions(userId);
+      console.log('AccountService: Account hierarchy with transactions built successfully');
+
+      return hierarchy;
+    } catch (error) {
+      console.error('AccountService: Error building account hierarchy with transactions:', error.message);
+      throw error;
+    }
+  }
+
+  // Get account with transaction details
+  static async getAccountWithTransactions(userId, accountId) {
+    try {
+      console.log('AccountService: Getting account with transactions for user:', userId, 'account:', accountId);
+
+      const account = await Account.getAccountWithTransactions(userId, accountId);
+      console.log('AccountService: Account with transactions retrieved successfully');
+
+      return account;
+    } catch (error) {
+      console.error('AccountService: Error getting account with transactions:', error.message);
+      throw error;
+    }
+  }
+
   // Get accounts by type
   static async getAccountsByType(userId, type) {
     try {
