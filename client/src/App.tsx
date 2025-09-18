@@ -7,6 +7,10 @@ import { Register } from "./pages/Register"
 import { ProtectedRoute } from "./components/ProtectedRoute"
 import { Layout } from "./components/Layout"
 import { BlankPage } from "./pages/BlankPage"
+import { Dashboard } from "./pages/Dashboard"
+import { Reports } from "./pages/Reports"
+import { Settings } from "./pages/Settings"
+import { Ledger } from "./pages/Ledger"
 
 function App() {
   return (
@@ -16,7 +20,13 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/" element={<ProtectedRoute> <Layout /> </ProtectedRoute>} />
+          <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+            <Route index element={<Dashboard />} />
+            <Route path="cashbook" element={<Dashboard />} />
+            <Route path="ledger" element={<Ledger />} />
+            <Route path="reports" element={<Reports />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
           <Route path="*" element={<BlankPage />} />
         </Routes>
       </Router>
