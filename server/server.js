@@ -7,6 +7,7 @@ const MongoStore = require('connect-mongo');
 const basicRoutes = require("./routes/index");
 const authRoutes = require("./routes/authRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
+const expenseRoutes = require("./routes/expenseRoutes");
 const { connectDB } = require("./config/database");
 const cors = require("cors");
 
@@ -40,6 +41,8 @@ app.use(basicRoutes);
 app.use('/api/auth', authRoutes);
 // Category Routes
 app.use('/api/categories', categoryRoutes);
+// Expense Routes
+app.use('/api/expenses', expenseRoutes);
 
 // If no routes handled the request, it's a 404
 app.use((req, res, next) => {
