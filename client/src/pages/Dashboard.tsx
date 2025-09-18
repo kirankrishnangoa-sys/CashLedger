@@ -22,7 +22,7 @@ export function Dashboard() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterCategory, setFilterCategory] = useState('');
+  const [filterCategory, setFilterCategory] = useState('all');
   const [filterType, setFilterType] = useState<'all' | 'income' | 'expense'>('all');
   const { toast } = useToast();
 
@@ -144,7 +144,7 @@ export function Dashboard() {
                          expense.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          (expense.counterparty?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
     
-    const matchesCategory = !filterCategory || expense.category === filterCategory;
+    const matchesCategory = filterCategory === 'all' || expense.category === filterCategory;
     const matchesType = filterType === 'all' || expense.type === filterType;
     
     return matchesSearch && matchesCategory && matchesType;
@@ -236,7 +236,7 @@ export function Dashboard() {
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Categories</SelectItem>
+            <SelectItem value="all">All Categories</SelectItem>
             {categories.map(category => (
               <SelectItem key={category._id} value={category.name}>
                 {category.name}

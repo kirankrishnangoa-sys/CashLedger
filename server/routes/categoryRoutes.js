@@ -7,7 +7,7 @@ const { requireUser } = require('./middlewares/auth');
 // Endpoint: GET /api/categories
 // Request: { type?: "income" | "expense" }
 // Response: { categories: Category[] }
-router.get('/', requireUser, async (req, res) => {
+router.get('/', requireUser(), async (req, res) => {
   try {
     const { type } = req.query;
 
@@ -35,7 +35,7 @@ router.get('/', requireUser, async (req, res) => {
 // Endpoint: GET /api/categories/:id
 // Request: {}
 // Response: { category: Category }
-router.get('/:id', requireUser, async (req, res) => {
+router.get('/:id', requireUser(), async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -61,7 +61,7 @@ router.get('/:id', requireUser, async (req, res) => {
 // Endpoint: POST /api/categories
 // Request: { name: string, type: "income" | "expense", icon: string, color: string }
 // Response: { category: Category }
-router.post('/', requireUser, async (req, res) => {
+router.post('/', requireUser(), async (req, res) => {
   try {
     const { name, type, icon, color } = req.body;
 
@@ -107,7 +107,7 @@ router.post('/', requireUser, async (req, res) => {
 // Endpoint: PUT /api/categories/:id
 // Request: { name?: string, icon?: string, color?: string }
 // Response: { category: Category }
-router.put('/:id', requireUser, async (req, res) => {
+router.put('/:id', requireUser(), async (req, res) => {
   try {
     const { id } = req.params;
     const { name, icon, color } = req.body;
@@ -155,7 +155,7 @@ router.put('/:id', requireUser, async (req, res) => {
 // Endpoint: DELETE /api/categories/:id
 // Request: {}
 // Response: { message: string, category: Category }
-router.delete('/:id', requireUser, async (req, res) => {
+router.delete('/:id', requireUser(), async (req, res) => {
   try {
     const { id } = req.params;
 
