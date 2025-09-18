@@ -212,29 +212,26 @@ export function Ledger() {
   const [showTransactions, setShowTransactions] = useState(false);
   const { toast } = useToast();
 
-  console.log('Ledger component rendered');
+  console.log('Ledger component rendered, showTransactions:', showTransactions);
 
-  useEffect(() => {
-    loadAccounts();
-  }, []);
-
-  useEffect(() => {
-    loadAccounts();
-  }, [showTransactions]);
-
-  const loadAccounts = async () => {
+  const loadAccounts = async (withTransactions?: boolean) => {
+    const shouldIncludeTransactions = withTransactions !== undefined ? withTransactions : showTransactions;
     try {
-      console.log('Loading accounts data...', showTransactions ? 'with transactions' : 'without transactions');
+      console.log('🔄 Loading accounts data...', shouldIncludeTransactions ? 'with transactions' : 'without transactions');
+      console.log('🔄 Function parameter withTransactions:', withTransactions);
+      console.log('🔄 Current state showTransactions:', showTransactions);
+      console.log('🔄 Final decision shouldIncludeTransactions:', shouldIncludeTransactions);
+
       setIsLoading(true);
 
-      const accountsData = showTransactions
+      const accountsData = shouldIncludeTransactions
         ? await getAccountHierarchyWithTransactions()
         : await getAccountHierarchy();
       setAccounts(accountsData.hierarchy);
 
-      console.log('Accounts data loaded successfully');
+      console.log('✅ Accounts data loaded successfully');
     } catch (error: any) {
-      console.error('Error loading accounts:', error.message);
+      console.error('❌ Error loading accounts:', error.message);
       toast({
         title: 'Error',
         description: error.message || 'Failed to load accounts. Please try again.',
@@ -243,6 +240,22 @@ export function Ledger() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  useEffect(() => {
+    console.log('🎯 Initial useEffect triggered');
+    loadAccounts(false); // Initial load without transactions
+  }, []);
+
+  useEffect(() => {
+    console.log('🎯 showTransactions useEffect triggered, showTransactions:', showTransactions);
+    loadAccounts(showTransactions);
+  }, [showTransactions]);
+
+  const handleToggleTransactions = () => {
+    console.log('🎯 Toggle button clicked, current showTransactions:', showTransactions);
+    setShowTransactions(!showTransactions);
+    console.log('🎯 Toggle button clicked, new showTransactions:', !showTransactions);
   };
 
   if (isLoading) {
@@ -289,7 +302,7 @@ export function Ledger() {
         <div className="flex gap-2">
           <Button
             variant={showTransactions ? "default" : "outline"}
-            onClick={() => setShowTransactions(!showTransactions)}
+            onClick={handleToggleTransactions}
             disabled={isLoading}
             className="gap-2"
           >
@@ -298,7 +311,10 @@ export function Ledger() {
           </Button>
           <Button
             variant="outline"
-            onClick={loadAccounts}
+            onClick={() => {
+              console.log('🔄 Refresh button clicked, showTransactions:', showTransactions);
+              loadAccounts(showTransactions);
+            }}
             disabled={isLoading}
             className="gap-2"
           >
