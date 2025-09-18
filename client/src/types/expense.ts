@@ -42,11 +42,59 @@ export interface Report {
   categoryBreakdown: Array<{
     category: string;
     amount: number;
+    count: number;
     percentage: number;
   }>;
   monthlyTrends: Array<{
     month: string;
+    year: number;
     income: number;
     expenses: number;
   }>;
+  paymentMethodStats: Array<{
+    paymentMethod: string;
+    totalAmount: number;
+    count: number;
+    avgAmount: number;
+    percentage: number;
+  }>;
+  accountBalances: Array<{
+    type: string;
+    totalBalance: number;
+    accountCount: number;
+    accounts: Array<{
+      _id: string;
+      name: string;
+      code: string;
+      balance: number;
+      description?: string;
+    }>;
+  }>;
+  dateRange: {
+    from: string | null;
+    to: string | null;
+  };
+  transactionCount: number;
+}
+
+export interface DashboardSummary {
+  today: {
+    income: number;
+    expenses: number;
+    netCashFlow: number;
+    transactionCount: number;
+  };
+  thisWeek: {
+    income: number;
+    expenses: number;
+    netCashFlow: number;
+    transactionCount: number;
+  };
+  thisMonth: {
+    income: number;
+    expenses: number;
+    netCashFlow: number;
+    transactionCount: number;
+  };
+  generatedAt: string;
 }
