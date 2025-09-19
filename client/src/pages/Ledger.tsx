@@ -209,7 +209,7 @@ export function Ledger() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [showTransactions, setShowTransactions] = useState(false);
+  const [showTransactions, setShowTransactions] = useState(true);
   const { toast } = useToast();
 
   console.log('Ledger component rendered, showTransactions:', showTransactions);
@@ -244,7 +244,7 @@ export function Ledger() {
 
   useEffect(() => {
     console.log('🎯 Initial useEffect triggered');
-    loadAccounts(false); // Initial load without transactions
+    loadAccounts(true); // Initial load with transactions
   }, []);
 
   useEffect(() => {
@@ -296,7 +296,7 @@ export function Ledger() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Ledger</h1>
-          <p className="text-gray-600">Account-based view of your finances</p>
+          <p className="text-gray-600">Detailed view of accounts with transaction history and counterparty details</p>
         </div>
 
         <div className="flex gap-2">
@@ -342,7 +342,9 @@ export function Ledger() {
       {/* Account Tree */}
       <Card className="bg-white/90 backdrop-blur-sm border-0 shadow-lg">
         <CardHeader>
-          <CardTitle>Chart of Accounts</CardTitle>
+          <CardTitle>
+            {showTransactions ? 'Accounts with Transaction Details' : 'Chart of Accounts'}
+          </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="space-y-0">
